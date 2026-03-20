@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macro Efficiency Tracker</title>
+
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #1f2937;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    .subtext {
+      margin-top: 0;
+      margin-bottom: 24px;
+      color: #6b7280;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      background: white;
+    }
+
+    thead {
+      background: #111827;
+      color: white;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    tfoot {
+      background: #eff6ff;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #6b7280;
+      padding: 20px;
+      border: 1px dashed #d1d5db;
+      border-radius: 12px;
+      background: #fafafa;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .app {
+        padding: 16px;
+      }
+
+      .card-value {
+        font-size: 24px;
+      }
+
+      th, td {
+        font-size: 14px;
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Macro Efficiency Tracker</h1>
+    <p class="subtext">
+      Enter a food item or meal, calculate calories, and track protein efficiency across the day.
+    </p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="mealName">Meal / Item Name</label>
+        <input type="text" id="mealName" placeholder="Example: Lunch" />
+      </div>
+      <div class="field">
+        <label for="protein">Protein (g)</label>
+        <input type="number" id="protein" min="0" step="0.1" placeholder="0" />
+      </div>
+      <div class="field">
+        <label for="carbs">Carbs (g)</label>
+        <input type="number" id="carbs" min="0" step="0.1" placeholder="0" />
+      </div>
+      <div class="field">
+        <label for="fats">Fats (g)</label>
+        <input type="number" id="fats" min="0" step="0.1" placeholder="0" />
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="primary" id="addEntryBtn">Add Entry</button>
+      <button class="secondary" id="clearDayBtn">Clear Day</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card">
+        <div class="card-title">Daily Protein</div>
+        <div class="card-value" id="dailyProtein">0 g</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Daily Carbs</div>
+        <div class="card-value" id="dailyCarbs">0 g</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Daily Fats</div>
+        <div class="card-value" id="dailyFats">0 g</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Daily Calories</div>
+        <div class="card-value" id="dailyCalories">0</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Protein Efficiency</div>
+        <div class="card-value" id="dailyEfficiency">0%</div>
+      </div>
+    </div>
+
+    <div id="tableWrapper">
+      <div class="empty-state">No entries yet. Add a meal to start tracking.</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'macroTrackerEntries';
+    const entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const mealNameInput = document.getElementById('mealName');
+    const proteinInput = document.getElementById('protein');
+    const carbsInput = document.getElementById('carbs');
+    const fatsInput = document.getElementById('fats');
+
+    const dailyProteinEl = document.getElementById('dailyProtein');
+    const dailyCarbsEl = document.getElementById('dailyCarbs');
+    const dailyFatsEl = document.getElementById('dailyFats');
+    const dailyCaloriesEl = document.getElementById('dailyCalories');
+    const dailyEfficiencyEl = document.getElementById('dailyEfficiency');
+    const tableWrapper = document.getElementById('tableWrapper');
+
+    document.getElementById('addEntryBtn').addEventListener('click', addEntry);
+    document.getElementById('clearDayBtn').addEventListener('click', clearDay);
+
+    function getNumberValue(input) {
+      return parseFloat(input.value) || 0;
+    }
+
+    function calculateCalories(protein, carbs, fats) {
+      return (protein * 4) + (carbs * 4) + (fats * 9);
+    }
+
+    function calculateProteinEfficiency(protein, totalCalories) {
+      if (totalCalories === 0) return 0;
+      return ((protein * 4) / totalCalories) * 100;
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function addEntry() {
+      const mealName = mealNameInput.value.trim() || `Entry ${entries.length + 1}`;
+      const protein = getNumberValue(proteinInput);
+      const carbs = getNumberValue(carbsInput);
+      const fats = getNumberValue(fatsInput);
+
+      if (protein < 0 || carbs < 0 || fats < 0) {
+        alert('Please enter non-negative numbers only.');
+        return;
+      }
+
+      if (protein === 0 && carbs === 0 && fats === 0) {
+        alert('Enter at least one macro value.');
+        return;
+      }
+
+      const calories = calculateCalories(protein, carbs, fats);
+      const efficiency = calculateProteinEfficiency(protein, calories);
+
+      entries.push({
+        mealName,
+        protein,
+        carbs,
+        fats,
+        calories,
+        efficiency
+      });
+
+      saveEntries();
+
+      mealNameInput.value = '';
+      proteinInput.value = '';
+      carbsInput.value = '';
+      fatsInput.value = '';
+
+      render();
+      mealNameInput.focus();
+    }
+
+    function clearDay() {
+      entries.length = 0;
+      saveEntries();
+      render();
+    }
+
+    function render() {
+      const totals = entries.reduce((acc, entry) => {
+        acc.protein += entry.protein;
+        acc.carbs += entry.carbs;
+        acc.fats += entry.fats;
+        acc.calories += entry.calories;
+        return acc;
+      }, { protein: 0, carbs: 0, fats: 0, calories: 0 });
+
+      const totalEfficiency = calculateProteinEfficiency(totals.protein, totals.calories);
+
+      dailyProteinEl.textContent = `${formatNumber(totals.protein)} g`;
+      dailyCarbsEl.textContent = `${formatNumber(totals.carbs)} g`;
+      dailyFatsEl.textContent = `${formatNumber(totals.fats)} g`;
+      dailyCaloriesEl.textContent = formatNumber(totals.calories);
+      dailyEfficiencyEl.textContent = `${formatNumber(totalEfficiency)}%`;
+
+      if (entries.length === 0) {
+        tableWrapper.innerHTML = '<div class="empty-state">No entries yet. Add a meal to start tracking.</div>';
+        return;
+      }
+
+      tableWrapper.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Meal</th>
+              <th>Protein (g)</th>
+              <th>Carbs (g)</th>
+              <th>Fats (g)</th>
+              <th>Total Calories</th>
+              <th>Protein Efficiency</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${entries.map(entry => `
+              <tr>
+                <td>${escapeHtml(entry.mealName)}</td>
+                <td>${formatNumber(entry.protein)}</td>
+                <td>${formatNumber(entry.carbs)}</td>
+                <td>${formatNumber(entry.fats)}</td>
+                <td>${formatNumber(entry.calories)}</td>
+                <td>${formatNumber(entry.efficiency)}%</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Daily Totals</td>
+              <td>${formatNumber(totals.protein)}</td>
+              <td>${formatNumber(totals.carbs)}</td>
+              <td>${formatNumber(totals.fats)}</td>
+              <td>${formatNumber(totals.calories)}</td>
+              <td>${formatNumber(totalEfficiency)}%</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+    }
+
+    function formatNumber(value) {
+      return Number.isInteger(value) ? value.toString() : value.toFixed(1);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Service worker registered'))
+          .catch((error) => console.error('Service worker registration failed:', error));
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
